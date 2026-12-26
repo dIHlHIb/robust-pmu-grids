@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using these results or programs."
+title: "Robust PMU placement on square grids"
+type: software
+authors:
+  - name: "GitHub user dIHlHIb"
+version: "0.1.0"
+license:
+  - MIT
+  - CC-BY-4.0
+preferred-citation:
+  type: unpublished
+  title: "Robust PMU placement on square grids"
+  authors:
+    - name: "GitHub user dIHlHIb"
+  year: 2026

@@ -1,0 +1,197 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.86in,headheight=14pt]{geometry}
+\usepackage{amsmath,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{12324A}
+\definecolor{accent}{HTML}{00675F}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Robust PMU placement on square grids}
+\fancyhead[R]{\small\sffamily\color{accent}Power domination}
+\fancyfoot[L]{\footnotesize GitHub user dIHlHIb}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\emergencystretch=2em
+\begin{document}
+{\LARGE\sffamily\bfseries\color{ink} Robust PMU placement on square grids\par}
+{\small\sffamily\color{accent} GitHub user dIHlHIb   /   26 December 2026\par}
+{\large\sffamily\bfseries\color{ink} Abstract\par}\nopagebreak
+Bjorkman, Conrad and Flagg asked for the minimum number of phasor measurement units (PMUs) on a six by six grid under device failures. With $t-1$ losses we obtain $\lceil 8t/5\rceil$. With capacity $b$ per site the answer is the larger of this number and $2t-4b$ up to $t=16b$. We also give exact laws on sides four and five and optimal installation orders on all three squares.\par
+For side $n$ the leading term is $nt/6$ when both $n$ and $t$ grow. Reflected diagonals give a lower bound. Counting obstructions on intervals of rows gives additive errors $O(n+t)$ with unrestricted placement and $O(n+t\sqrt n)$ uniformly over feasible finite caps, including one device per site. Both theorems of this paper are also proved in Lean 4 from the definitions of the model (Section 11). Comparisons with earlier work and the engineering remarks are not.\par
+{\large\sffamily\bfseries\color{ink} 1   Prior work and model\par}\nopagebreak
+Pai, Chang and Wang [1] studied distinct sites and gave grid approximations for up to three failures. Morrison [2, Corollary 3.3.10 and Section 3.5] gave unrestricted upper bounds on sides four and five and computed small cases. The bound on side four is also in [3, Example 1, p.~6]. We prove these bounds sharp for all budgets. Bjorkman, Conrad and Flagg [3, p. 17] ask for the multiset optimum on side six and other squares. Their Table 1 on page 6 leaves 8 or 9 and 9 or 10 for four and five losses. We obtain 8 and 10. For six, seven and eight losses that table lists upper bounds 13, 14 and 15. The minima are 12, 13 and 15. The question for other squares is answered exactly for sides two to five without a cap. For general side we give bounds with the sharp leading term when side and budget both grow, not an exact formula.\par
+Smith and Hicks [4] characterized success using forts. Digrazia, Lucci and Tolomei [7, Proposition 3.1 and Corollary 3.2] give the distinct-site failure and feasibility tests. The largest failed set in [5, Theorem 3] already implies the threshold for a common cap. Section 6 proves the stronger interval statement needed here.\par
+Vertices are $(i,j)$ with $1\le i,j\le n$, $n\ge 2$. Edges join cells sharing a side. After losses, survivors observe their own vertices and all neighbors. Repeatedly, an observed vertex with exactly one unobserved neighbor observes it. Success means full observation. Adding observations preserves success by replaying forces and skipping observed targets.\par
+Write $R(n,t,b)$ for the minimum cost in devices tolerating any loss of at most $k=t-1$ units. Here $t\ge 1$ is integral and each site has capacity $b$, a positive integer or $\infty$. Copies count individually. An infeasible instance costs $\infty$.\par
+We use the nonvacuous reading of [3, Definition 1, p. 3] consistent with its Proposition 2. With at least $k$ devices, testing exactly $k$ losses suffices by extending smaller losses and using monotonicity. With fewer devices that test alone has no cases.\par
+{\footnotesize\itshape Proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs and checked the finite results with separate code. No human expert or journal has reviewed this work. Section 11 says which statements a proof assistant has checked.\par}
+{\large\sffamily\bfseries\color{ink} 2   Results and the obstruction criterion\par}\nopagebreak
+{\sffamily\bfseries\color{accent} Theorem 1.  Exact placements\par}\nopagebreak
+For $n=4,5,6$, take the parameters in the following table. The number $a$ is the demand where the two linear costs meet at capacity one.\par
+{\small\begin{verbatim}
+  side n      ratio r      overlap d      break a      last demand
+     4          4/3             4             6             10
+     5          3/2             5            10             13
+     6          8/5             4            10             16
+\end{verbatim}
+}
+For finite $b$ the feasible range is $t \le  (3n-2)b$. Throughout this range,\par
+\[R(n,t,b) = \max (\lceil rt\rceil , 2t-db).\]
+For $b=\infty $ the answer is $\lceil rt\rceil $ for all $t$. For each fixed capacity a single ordering of installations attains these optima at the corresponding prefix lengths.\par
+On sides two and three, $R(n,t,\infty)=t$. The second site of the first row alone observes these boards, so $t$ copies there suffice, and Theorem 2 gives the lower bound $t$.\par
+{\sffamily\bfseries\color{accent} Theorem 2.  Large squares\par}\nopagebreak
+For all $n \ge  2$ and finite $b$ the same feasibility test holds. For every feasible demand,\par
+\[t\lceil (n+2)/3\rceil  / 2  \le   R(n,t,b)  \le   nt/6 + 40n + 80t\sqrt n.\]
+Without a site cap the lower bound still holds and we have the following upper bound\par
+\[R(n,t,\infty )  \le   nt/6 + 24t + 39n + 234.\]
+In particular, the ratio to $nt/6$ tends to one uniformly over feasible capacities as both $n$ and $t$ tend to infinity. Repeating a minimum ordinary placement $t$ times instead uses about $nt/4$ devices [6]. The leading cost saving in the unrestricted model is one third.\par
+{\sffamily\bfseries\color{accent} Fort test\par}\nopagebreak
+A fort is a nonempty set $F$ such that no vertex outside it has exactly one neighbor in it. Write $B=N[F]$ for its closed neighborhood. A set of sensors misses full observation precisely when it misses some $B$. Indeed, no first force into an untouched fort is possible. Conversely the vertices still unobserved at termination form such a fort if any remain. Thus for a placement with load $w$ the robust condition is exactly\par
+\[w(B) \ge t \quad\text{for every fort},\qquad w(B)=\sum_{v\in B}w(v).\]
+One can delete all devices on a lighter neighborhood. Conversely fewer than $t$ losses cannot empty any of these neighborhoods. This is the test of [7] with copies counted. It permits adding placements and their certified demands.\par
+{\large\sffamily\bfseries\color{ink} 3   Exact costs and an installation order\par}\nopagebreak
+{\sffamily\bfseries\color{accent} Lower certificates\par}\nopagebreak
+The following patterns specify failed sets of sites. An X marks an occupied position and dots mark vacancies. Spaces separate rows. Include also the left-right reflection of each different pattern, retaining the indicated multiplicity. The symmetric cross on side five occurs just once.\par
+{\small\begin{verbatim}
+  n     copies    occupied sites
+  4       1       .... .X.. ..X. ....
+          1       ..XX ...X X... XX..
+  5       1       ..... ..X.. .XXX. ..X.. .....
+          1       XXX.. XX... X...X ...XX ..XXX
+  6       1       X..... ...X.. ..XXX. .XXX.. ..X... .....X
+          1       XX.... X...X. ...X.. ..X... .X...X ....XX
+          2       ..XXXX ...XXX X...XX XX...X XXX... XXXX..
+\end{verbatim}
+}
+Direct propagation stalls for each row pattern. On sides four, five and six we have respectively 4, 3 and 8 patterns with multiplicity, and a site is vacant in at most 3, 2 and 5 of them. Each pattern needs at least $t$ devices on its vacancies since deleting all of them would leave a failed placement. Summing gives the first bound $\lceil rt\rceil $.\par
+Each principal diagonal is a fort. Its band of width three has size $3n-2$, giving the feasibility obstruction. The bands intersect in $d$ cells. On each even board the middle two rows contribute two apiece. On side five the middle three contribute one, three and one. Each band needs $t$ units and can share at most $db$ units, giving the second bound.\par
+{\sffamily\bfseries\color{accent} Upper certificates\par}\nopagebreak
+Number the cells from zero in row-major order, starting at the top left. Each line gives an initial list followed by a tail after the vertical bar.\par
+{\small\begin{minipage}{\linewidth}\begin{verbatim}
+  4     0  2  5  6  1  7  9 10  |  3  4  8 11 12 14 13 15
+  5     0  3  7  1  8 11  5  9 12  4 13 19  6 15 17
+                                 | 18 16 23 20 24 21
+  6     1  4  6  9 14  8 11 15  7 20 13 19 24 21 25 29
+                                 |  0 30 22 10 27 16 28  5 34 26 35 31
+\end{verbatim}\end{minipage}\par
+}
+In a single layer, stop at $\lceil rt\rceil $ entries up to demand $a$. For $t>a$ take the initial list and the first $2(t-a)$ tail entries. Section 4 verifies these prefixes. The lists have no repeated site within one layer.\par
+{\sffamily\bfseries\color{accent} Which five sites on side six?\par}\nopagebreak
+Our first five sites work with any three survivors. The coordinates matter. In one-based coordinates, the set in [3, Example 2, p. 6] after losing $(2,4)$ and $(6,5)$ is $(3,2),(4,4),(2,6)$. The following array marks a fort by X and gives the number of fort neighbors at each outside site.\par
+{\small\begin{verbatim}
+  2XX200   X22X20   2002X2   X2003X   2X22X2   02XX20
+\end{verbatim}
+}
+There is no 1, and all three survivors are on zeros. This triple therefore fails. The minimum cost five is unchanged, as the new prefix and the lower bound show.\par
+{\large\sffamily\bfseries\color{ink} 4   Finite verification and arbitrary capacity\par}\nopagebreak
+The exact part of the proof uses a small exhaustive calculation. The following algorithm specifies it independently of the implementation. Let $C(U)$ exhaust the single-neighbor observation rule from observed vertices $U$, and let $S(v)$ be the closed neighborhood of one site. Work with observed sets in a queue, processing each distinct set only once.\par
+{\small\begin{verbatim}
+  insert the empty set
+  while an unprocessed set U remains
+      record D(U) = all v with S(v) contained in U
+      for each site v
+          W = C(union of U and S(v))
+          if W is proper, insert W unless already present
+  for each prescribed prefix P of sites
+      compute the minimum size of P outside D(U) over the records
+\end{verbatim}
+}
+Closure is well defined. Whenever a rule could add a site, every closed superset already contains that site. Consequently exhausting the rule gives the least closed superset. Inserting sensors one by one with closure between insertions gives the same result as inserting all at once. No successful intermediate set occurs on a route to failure. The queue therefore covers all attainable failed observations.\par
+Every recorded $D(U)$ fails, because the union of its stars lies inside the closed proper set $U$. Every failed placement is contained in some $D(U)$ by taking its own closed observations. Thus the last minimum is exactly the number of deletions needed to fail. Here are the results, ordered by increasing demand starting at one.\par
+{\small\begin{verbatim}
+  side    distinct D(U)      minimum deletions
+    4            27          1 2 3 4 5 6 7 8 9 10
+    5           370          1 2 3 4 5 6 7 8 9 10 11 12 13
+    6          5692          1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+\end{verbatim}
+}
+The supplied check.py also verifies each failed pattern by containment in a record and counts the vacancies. The calculation checks 39 prefixes. No optimization output is assumed.\par
+{\sffamily\bfseries\color{accent} Layering\par}\nopagebreak
+Concatenate $b$ copies of the initial list, then $b$ copies of the tail. Without a cap, repeat the initial list forever. A full initial list costs $ra=2a-d$ and supplies demand $a$. This cost is integral, so copies plus one partial initial list give $\lceil rt\rceil $ through demand $ab$. Thereafter every pair of tail entries adds one unit of certified demand to its own layer. The cost becomes $rab+2(t-ab)=2t-db$. Match tail number $j$ to initial list number $j$. Thus each of the $b$ layers uses distinct sites and the fort test adds its guarantee to the others. This proves Theorem 1.\par
+{\large\sffamily\bfseries\color{ink} 5   Diagonal labels and propagation between rows\par}\nopagebreak
+Write $N=n+1$. Give each cell two distinct labels\par
+\[u = |i-j|,\qquad v = \min (i+j, 2N-i-j).\]
+For each $k$ from 0 to $N$, the cells carrying $k$ form a fort. Indeed $u<v$ since $v-u=2\min(i,j,N-i,N-j)$. All labels occur, using differences through $n-1$ and sums for the last two. To see the fort property let $f$ be the even function of period $2N$ equal to one on the residues $\pm k$ and zero elsewhere. The function\par
+\[z(i,j) = f(i-j) - f(i+j)\]
+vanishes on the virtual boundary at coordinates 0 and $N$. Its support is precisely the specified cells. At every cell the sum of the two vertical values equals that of the two horizontal values by expansion. A unique nonzero neighbor is impossible. This is the null-vector support test of [9, Theorem 2.2], with vertical edges weighted $+1$ and horizontal edges $-1$.\par
+On an edge, either label changes by at most one. Hence a site meets at most two fort neighborhoods from labels $0,3,6,...$ since each of its two label intervals of radius one contains at most one multiple of three. There are $\lceil (n+2)/3\rceil $ tests, proving the general lower bound.\par
+{\sffamily\bfseries\color{accent} Row notation and propagation\par}\nopagebreak
+The directional and consecutive-row facts below are forms of [10, Lemmas 2.1 and 2.2]. That paper also studies diagonal runs in forts. Here we count hits on their neighborhoods. Fix an arbitrary fort. Write $A(i)$ for its columns in row $i$ and $B(i)$ for the columns of its closed neighborhood in that row. Missing rows have empty sets. Write $E(X)$ for expansion of a column set by distance at most one, clipped to the board. Then\par
+\[B(i) = E(A(i)) \cup  A(i-1) \cup  A(i+1).\]
+If $j$ is in $A(i-1)$ then it belongs to $E(A(i)) \cup  A(i+1)$, since otherwise $(i,j)$ would see just one fort neighbor. The same inclusion holds in reverse row order. Hence two consecutive rows cannot both miss the fort. An end row cannot miss it either.\par
+{\sffamily\bfseries\color{accent} Extreme columns\par}\nopagebreak
+Suppose the rightmost column $p$ of a pair of consecutive fort rows occurs in the upper row $i$. If $p<n$, the site $(i,p+1)$ needs another fort neighbor, necessarily $(i-1,p+1)$. The inclusion above excludes any farther column there. The same argument repeats until the side is reached. Thus $n-p \le  i-1$. For a leftmost column in the upper row the test is $p \le  i$. In a lower row $i$ the tests are respectively $p \ge  i$ and $p \le  N-i$. These conditions apply even in a tie for the extreme.\par
+A local form will be useful. Let $s\ge 1$, $p\in A(i)$, $i\ge s+1$, $i<n$ and $p+s\le n$. If rows $i,i+1$ omit columns $p+1$ through $p+2s$ on the board, the rightward argument works for $s$ steps upwards. The first step uses the missing column $p+2$ to rule out a second horizontal neighbor. The inclusion keeps columns $p+2$ through $p+2s-1$ empty in the new pair, leaving the required gap for $s-1$ more steps. Ignore columns outside the board. Reflect for other directions.\par
+{\large\sffamily\bfseries\color{ink} 6   Counting across rows\par}\nopagebreak
+{\sffamily\bfseries\color{accent} A bound without weights\par}\nopagebreak
+In any interval of $L$ rows there are at least $3L-2$ cells of $B$. Here and below a row's size means $|B(i)|$. End rows have size at least two. If an interior row of size at most two meets the fort, its fort cells must be a single endpoint, say column 1. The pair of rows $i-1,i$ lies in columns 1 and 2. For $i \le  N/2$ its right extreme cannot occur in the upper row, since it would have to be at least $N-i+1>2$. In the lower row its value 1 contradicts $p \ge  i$. Reflect vertically for the other half.\par
+Thus such an interior row has $A(i)$ empty, so $A(i-1)=A(i+1)=B(i)$ by the fort condition. This set is nonempty. Its least and greatest columns are at most $d$ and at least $N-d$, respectively, for $d=\min (i-1,n-i)$, by the two travel tests. They differ by at least two, so the row has size two. For $n=3$ this forces both end rows to have size three, giving the claim directly. For $n \ge  4$ the next row has size at least four after horizontal expansion. Charge the missing unit to that next row. No two charges coincide. Only the first board row and the last row in the interval can have unpaid deficits. This proves the bound, including the full-board result of [5]. In particular, occupying the entire board to capacity proves feasibility at the stated limit.\par
+{\sffamily\bfseries\color{accent} Where a short row can occur\par}\nopagebreak
+Call a row short when its size is less than six. For $3 \le  i \le  n-2$, if the row is short, the integer interval spanned by $B(i)$ contains $i$ or $N-i$.\par
+Indeed, a span strictly to the left of both values violates the right-extreme tests on the pair $i-1,i$. A span strictly to the right violates the reflected tests. In the remaining case reflect vertically if needed so that all columns in the span are strictly between $i$ and $N-i$. Neither extreme of the pair can occur in the upper row. Thus $A(i)$ is nonempty and $A(i-1)$ lies strictly between its extremes. Induct backwards. For a pair $j-1,j$ inside this span with $j\le i$, the upper row cannot attain either extreme since its left extreme would have to be at most $j-1$ or its right extreme at least $N-j+1$. Thus even $E(A(j-1))$ stays in the span. The inclusion $A(j-2)\subseteq E(A(j-1))\cup A(j)$ puts the next pair inside too. Starting from the nonempty first row, the difference between largest and smallest columns therefore grows by at least two per step up to row $i$. That difference is at least four. Expanding the two endpoints then supplies at least six sites, a contradiction.\par
+{\sffamily\bfseries\color{accent} Marked sites\par}\nopagebreak
+Mark columns 1 and $n$, and columns within two of $i$ or $N-i$ in row $i$. Also mark every cell of the first two and last two rows for the weighted construction. If a short $B(i)$ misses the marks, split it at a diagonal column in its span. Both groups are nonempty and their nearest columns differ by at least six (at least five empty columns).\par
+{\large\sffamily\bfseries\color{ink} 7   Six units per row away from the marks\par}\nopagebreak
+Give a marked site weight ten and every other site weight one. We prove that the weight of $B$ is at least $6n$, and at least $6L-8$ within any interval of $L$ rows. The same interval estimate counts plain sites when $B$ misses the marks in that interval.\par
+A row $i$ of weight below six must be short and unmarked on $B(i)$. Call it deficient. Indeed every $B(i)$ is nonempty. Split its columns as at the end of Section 6. Both adjacent fort rows are contained in these columns, away from the two sides. We transfer the deficit to nearby rows with surplus. The following expansion rule explains the transfers.\par
+{\sffamily\bfseries\color{accent} Expansion away from a gap\par}\nopagebreak
+Fix a direction $e=\pm 1$ and put $j=i+e$. If a group of $A(j)$ has leftmost column $p$ and $p-1$ is absent from $A(i)$, then $p-1$ must occur in $A(i+2e)$ provided neither $p-1$ nor $p-2$ occurs in $A(j)$. This is the fort rule at $(j,p-1)$. The rightmost endpoint has the symmetric rule. In particular a group on a side devoid of $A(i)$ expands in both directions. The forced columns differ by at least two. Their horizontal expansions therefore supply weight at least five. If either expansion is clipped then its center is a marked side column of weight ten. In the counts below the two groups remain separate, since shifting and expanding takes at most two columns on each side of the gap.\par
+{\sffamily\bfseries\color{accent} An empty fort row\par}\nopagebreak
+If $A(i)$ is empty, both adjacent fort rows equal $B(i)$ and each has two separated groups. Both adjacent neighborhood rows have size at least six. In either direction, two expanding groups give weight at least ten at distance two. Send the deficit, at most four, to those two rows, at most two units each.\par
+{\sffamily\bfseries\color{accent} A nonempty fort row\par}\nopagebreak
+Otherwise $A(i)$ has span of length at most two measured by the difference of extremes. Indeed two columns at distance at least three already give six sites. Thus only one group contains $A(i)$. The other group occurs in both adjacent fort rows, since each of its columns in one needs a witness in the other at row $i$. The horizontal expansion of $A(i)$ and this second group give size at least four in row $i$.\par
+The sites immediately outside the left and right extremes of $A(i)$ each need a witness in one of the adjacent fort rows, in the same column as that outside site. Choose one witness for each. In any direction receiving a witness, the adjacent row has at least six sites. At distance two the remote group supplies five and the witness group expands at least on the witnessed side, supplying three. For a left witness, the group's minimum is strictly left of $A(i)$ and has no group member one or two columns to its left. It forces another step left. The resulting site supplies three after expansion, or weight ten at a side.\par
+{\large\sffamily\bfseries\color{ink} 8   Transfers and the unrestricted placement\par}\nopagebreak
+If the witnesses are on opposite rows, send at most one unit to each distance-two row. If both are on the same row, the two witnesses there have separation at least two and supply five sites after expansion. The remote group adds three. Send at most one unit to this adjacent row and at most one to the row beyond it.\par
+{\sffamily\bfseries\color{accent} Accounting\par}\nopagebreak
+No transfer passes through a deficient row, since the intervening row always has size at least six. A row can therefore receive from at most one source on each side. A distance-two transfer rules out a deficient source in the intervening row. Any recipient has weight at least eight. A receipt of two units from one side requires weight at least ten, enough even with another two from the other side. All demands are paid. Restriction to an interval can lose transfers to just two outside rows per end, each receiving at most two units from that interval. This proves both weight estimates in Section 7. Marks outside the interval have no effect on the unweighted conclusion when the interval itself has no marked hit.\par
+{\sffamily\bfseries\color{accent} Building the placement\par}\nopagebreak
+A full weighted board costs at most $n(n+144)$ since at most $12n+4n$ sites are marked. It supplies demand $6n$. Write $t=6nq+r$ with $0 \le  r<6n$. Take $q$ full boards with multiplicities. If $r>0$, add the first\par
+\[L = \min (n, \lceil (r+8)/6\rceil )\]
+rows of the weighted board. When the minimum truncates the ceiling the full-board bound applies. Otherwise $6L-8 \ge  r$. Thus all fort neighborhoods carry demand at least $t$. The extra rows cost at most $(n+108)L+36n$. Since $L\le r/6+13/6$, this is at most $nr/6+18r+39n+234$. The full boards cost at most $n(t-r)/6+24(t-r)$, as required.\par
+{\sffamily\bfseries\color{accent} Why the cap needs another construction\par}\nopagebreak
+The weighted strips use copies at a few exceptional columns. To obtain the same leading term even at capacity one we next widen the exceptional columns into patches. A fort visiting one patch must provide many sensed sites nearby. If its neighborhood also leaves the patch, the complete sensor rows collect additional sites there. This lets us compensate for the small losses at the ends of row intervals.\par
+{\footnotesize\itshape For example, at side six and ten failures the unrestricted cost is 18. The unit-cap cost is also 18. At fifteen failures the costs are 26 and 28. The finite formulas are preferable to the large-board estimates at these sizes.\par}
+{\large\sffamily\bfseries\color{ink} 9   A local estimate for distinct sites\par}\nopagebreak
+Consider $L \ge  40$ consecutive rows, called a slab, with $n \ge  12L$. Suppose $B$ has a cell in column $x$ in the slab. In every pair of consecutive rows of the slab there is a fort cell within $L+1$ columns of $x$. Indeed, take a fort cell at distance at most one from the given cell. If its row is outside the pair, apply the row inclusion repeatedly towards the pair. Each move advances one or two rows, changing column by at most one. The pair cannot be skipped. Even starting just outside the slab, reaching the nearer row of the pair takes at most $L-1$ moves, in addition to the initial step to a fort cell.\par
+We claim there are at least $3L-6$ cells of $B$ in the slab within $5L$ columns of $x$. Call this column interval the window, clipped to the board. Every slab row contributes at least one by the pair assertion. We show that at most three rows can contribute fewer than three.\par
+{\sffamily\bfseries\color{accent} A ray from a sparse pair\par}\nopagebreak
+Suppose four such rows exist. Let $j$ be the second of them and examine rows $j,j+1$. Within the window their union of fort columns has at most two members since it is contained in $B(j)$. Choose one within $L+1$ columns of $x$. If there is a second within $2L$ columns of the chosen one, include it in the same group. After reflecting the columns assume $x \le  N/2$. The group's rightmost column $p$ is within $3L+1$ of $x$.\par
+There is a gap of at least $2L-1$ empty columns immediately to the right of $p$ in the pair. Indeed, if the group is a singleton, the window reaches at least $2L$ columns to its right and the other member, if any, is farther away. If both were grouped, there are no more columns of the pair within the window. In this latter case the window may leave only $2L-1$ columns to the right of $p$, which suffices for the at most $L-1$ steps needed below. The right board boundary is farther than required by $n \ge  12L$.\par
+If $p$ occurs in row $j$, the local propagation rule gives a fort site one column farther right with each upward step to the top of the slab. If it occurs in row $j+1$, apply the rule downwards. Every positive step gives an interior column with both horizontal neighbors in the window, since $3L+1+(L-1)+1 \le  5L$. The upward case contradicts the first sparse row and the downward case contradicts the fourth, which is strictly below $j+1$. This proves the claim.\par
+{\sffamily\bfseries\color{accent} A consequence outside a window\par}\nopagebreak
+If another neighborhood cell within the same slab lies more than $8L$ columns from $x$, then every pair of consecutive slab rows contains a fort site outside the window. Apply the pair assertion to this second cell and use $8L-(L+1)>5L$.\par
+{\large\sffamily\bfseries\color{ink} 10   Filling the slabs\par}\nopagebreak
+Let $P=\lceil (t+2)/3\rceil $ for one feasible layer, so $P \le  n$. We will sense at least $3P-2$ cells of every fort neighborhood in these first $P$ rows. If $P<40$ or $H=\lfloor \sqrt n\rfloor <40$, use all sites in those rows and apply Section 6. Otherwise take successive slabs of length $H$, merging any short remainder with the last slab. If $P<H$ use just one slab. Each length $L$ lies between 40 and $2H$ and satisfies $12L \le  n$.\par
+In each slab put one device at every site of $h=\lceil L/2\rceil +2$ consecutive rows chosen to avoid the first two and last two board rows. Use the first such run. At most four rows are excluded and $h\le L-4$. Also fill all slab columns within $8L$ of any side column or any column within two of a diagonal in some slab row. Use a single device on overlaps.\par
+{\sffamily\bfseries\color{accent} Contribution of one slab\par}\nopagebreak
+If any cell of $B$ in this slab is unsensed, the sensed contribution is at least $3L+2$. To see this, first suppose there is no hit of a marked site on the $h$ full rows. Section 7 gives at least $6h-8 \ge  3L+4$ there. Otherwise take the column $x$ of a marked hit on those rows. The window in Section 9 is filled. The unsensed cell must be more than $8L$ columns from $x$. Every disjoint pair of the full rows therefore contributes an additional site outside the window. The total is at least\par
+\[3L-6 + \lfloor h/2\rfloor   \ge   3L+2.\]
+If there are $s$ slabs with an unsensed cell of $B$, the other slabs form at most $s+1$ intervals. Apply Section 6 to each whole interval. The total contribution is at least $3P+2s-2(s+1)=3P-2$.\par
+{\sffamily\bfseries\color{accent} Cost\par}\nopagebreak
+There are at most $P/H+1$ slabs. Each fills at most $72L$ patch columns, from four intervals each of length at most $17L+4$. The total is at most\par
+\[nP/2 + 3n(P/H+1) + 144HP.\]
+Here $3n/H+144H \le  148H$ and $P \le  (t+4)/3$ with $t \ge  116$. Thus the cost is at most $nt/6+40n+60t\sqrt n$. For $P<40$ use $nP \le  40n$. For $H<40$, $nP\le nt/6+4n/3+nt/6$ and $n\le H(H+2)\le 41H$. Thus in every case one may even use $60tH$ for the last error term.\par
+For capacity $b$, stack layers of demand $3n-2$ and one possible remainder. At most $t/(3n-2)+1$ layers are used, never more than $b$. The repeated $40n$ cost adds at most $20t$ above one such term. This proves Theorem 2. Dividing by $nt/6$ makes the finite-cap excess at most $240/t+480/\sqrt n$, independent of $b$. The unrestricted excess also tends to zero.\par
+{\large\sffamily\bfseries\color{ink} 11   Scope and reproducibility\par}\nopagebreak
+The model removes individual devices before observation. Co-located copies are interchangeable and each survivor covers every incident branch. An outage disabling several copies consumes that many losses. The device cap does not bound current channels. The graph allows every observed bus to propagate. Inferring a last branch current in practice may require a known injection, for instance at a zero-injection bus [8]. With propagation disabled and cap one, losing at most three devices can hide a corner. Shared outages, split channel assignments, bad data, line loss, numerical state estimation and time limits require separate analysis.\par
+The leading term is for joint growth, with no fixed-budget asymptotic claimed. Only the orders in Sections 3 and 4 are asserted to attain every optimum.\par
+{\sffamily\bfseries\color{accent} Reproducing the data\par}\nopagebreak
+Run \texttt{python3 -B check.py} for the certificates and construction tests. Separately, \texttt{python3 -B independent.py} enumerates fort neighborhoods row by row. Given two successive fort rows, an absent cell in the second with zero or one known fort neighbors requires a zero or one below, respectively. Otherwise either bit works. Append each allowed row and record the completed neighborhood row. Use zero exterior rows. Histories with the same last two rows and completed neighborhood prefix have identical continuations. Merge them, adding counts, and discard the empty fort at the end.\par
+The distinct neighborhoods are exactly the complements of the records in Section 4. For closed proper $U$, take the fort outside $U$. Conversely, for any fort $F$, install all sites outside its band. The final observations avoid $F$, so the corresponding record includes exactly those installed sites. The computations do not establish the general arguments.\par
+{\sffamily\bfseries\color{accent} Formal proof\par}\nopagebreak
+The directory \texttt{lean} contains a proof of Theorems 1 and 2, checked by Lean 4.19.0 without further libraries and with the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} only. The file \texttt{Model.lean} defines the grid, the observation rules, multisets of devices and their failure. \texttt{Rounds.lean} proves that these rules give the usual process in rounds, and that testing at most $k$ losses is the same as testing exactly $k$ once $k$ devices are installed. \texttt{Main.lean} states the results for every $k=t-1$ and every capacity: the minima on sides four, five and six, the feasible ranges, the existence of one optimal installation order for each capacity, all bounds of Theorem 2, and the common leading term. The orders in the proof are the lists of Section 3. The bounds are stated without fractions, with an integer $s$, $s^2\le n$, in place of $\sqrt n$. \texttt{Extras.lean} adds sides two and three, the failing triple of Section 3 and the placements with eight and ten sites printed in the README.\par
+The finite part of the formal proof differs from Section 4. For each entry of a list it distinguishes whether the neighborhood of the fort contains that site. If it does not, the star of the site and all sites forced by it avoid the fort. The kernel of Lean evaluates this case distinction. The general part follows Sections 5 to 10. On paper only remain the comparison with other work and with repeated ordinary placements, the numbers of records in Section 4, and all remarks on engineering practice.\par
+{\large\sffamily\bfseries\color{ink} References\par}\nopagebreak
+{\footnotesize
+[1] K.-J. Pai, J.-M. Chang and Y.-L. Wang. Restricted power domination and fault-tolerant power domination on grids. Discrete Applied Mathematics 158 (2010), 1079--1089. DOI 10.1016/j.dam.2010.03.001.\par
+[2] B. A. Bjorkman Morrison. Variations on the power domination problem: Hypergraphs and robustness. Doctoral dissertation, Iowa State University, 2020. Sections 3.3, 3.5 and 3.7. \texttt{aimath.org/\string~hogben/Bjorkman\_Dissertation\_FINAL.pdf}.\par
+[3] B. Bjorkman, E. Conrad and M. Flagg. An Introduction to PMU-Defect-Robust Power Domination: Bounds, Bipartites, and Block Graphs. arXiv 2312.07377v1 (2023), pp. 2--6 and 17.\par
+[4] L. A. Smith and I. V. Hicks. New computational approaches for the power dominating set problem: Set covering and the neighborhoods of zero forcing forts. Networks 79 (2022), 202--219. DOI 10.1002/net.22056.\par
+[5] I. T. Byrne, G. L. Matthews, N. M. Patel, A. G. Trivedi and M. A. Winslow. Failed power domination in grids, cylinders, and tori. Manuscript, October 19, 2022, Theorem 3. See also Involve 16 (2023), 705--717. DOI 10.2140/involve.2023.16.705.\par
+[6] M. Dorfling and M. A. Henning. A note on power domination in grid graphs. Discrete Applied Mathematics 154 (2006), 1023--1027. DOI 10.1016/j.dam.2005.08.006.\par
+[7] J. Digrazia, M. Lucci and P. Tolomei. Structural characterizations and algorithmic results for the fault-tolerant power dominating set problem. arXiv 2612.39908v1 (2026), pp. 5--6.\par
+[8] T. Johnson and T. Moger. A critical review of methods for optimal placement of phasor measurement units. International Transactions on Electrical Energy Systems 31 (2021), e12698. DOI 10.1002/2050-7038.12698.\par
+[9] L. Deaett, S. Fallat, V. Furst, J. Hutchens, L. Mitchell and Y. Zhang. Sparks of symmetric matrices and their graphs. Electronic Journal of Linear Algebra 39 (2023), 591--606.\par
+[10] M. Beaudouin-Lafon, M. Crawford, S. Chen, N. Karst, L. Nielsen and D. S. Troxell. On the zero blocking number of rectangular, cylindrical, and M{\"o}bius grids. Discrete Applied Mathematics 282 (2020), 35--47. DOI 10.1016/j.dam.2019.11.015.\par}
+\end{document}
